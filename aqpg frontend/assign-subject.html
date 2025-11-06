@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | AQPG</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #eef2f3, #dfe9f3);
+      font-family: "Poppins", sans-serif;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin-top: 60px;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #0d6efd;
+    }
+    .form-control, .btn {
+      border-radius: 10px;
+    }
+    #result {
+      font-weight: 600;
+      margin-top: 15px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🎓 Assign Subject to Faculty</h2>
+
+    <div class="mb-3">
+      <label for="facultySelect" class="form-label">Select Faculty</label>
+      <select id="facultySelect" class="form-select">
+        <option value="">-- Choose Faculty --</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="subjectName" class="form-label">Enter Subject Name</label>
+      <input type="text" id="subjectName" class="form-control" placeholder="e.g. Mathematics, English, AI">
+    </div>
+
+    <div class="d-grid">
+      <button class="btn btn-primary" onclick="assignSubject()">Assign Subject</button>
+    </div>
+
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const backendUrl = "http://localhost:2525";
+
+    // ✅ Fetch faculty list
+    async function loadFaculties() {
+      try {
+        const res = await fetch(`${backendUrl}/api/faculty/all`);
+        const faculties = await res.json();
+        const select = document.getElementById("facultySelect");
+
+        faculties.forEach(faculty => {
+          const option = document.createElement("option");
+          option.value = faculty.email || faculty.username; // ✅ Use email/username
+          option.textContent = `${faculty.name} (${faculty.email || faculty.username})`;
+          select.appendChild(option);
+        });
+      } catch (err) {
+        console.error("Error loading faculties:", err);
+      }
+    }
+
+    // ✅ Assign subject to faculty
+    async function assignSubject() {
+      const facultyEmailOrUsername = document.getElementById("facultySelect").value;
+      const subjectName = document.getElementById("subjectName").value.trim();
+      const result = document.getElementById("result");
+
+      if (!facultyEmailOrUsername || !subjectName) {
+        result.textContent = "⚠️ Please select a faculty and enter a subject name.";
+        result.style.color = "red";
+        return;
+      }
+
+      try {
+        const url = `${backendUrl}/api/subject-assignment/assign?facultyEmailOrUsername=${encodeURIComponent(facultyEmailOrUsername)}&subjectName=${encodeURIComponent(subjectName)}`;
+        const res = await fetch(url, { method: "POST" });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          result.textContent = data.message;
+          result.style.color = "green";
+          document.getElementById("subjectName").value = "";
+        } else {
+          result.textContent = data.message || "❌ Failed to assign subject.";
+          result.style.color = "red";
+        }
+      } catch (err) {
+        console.error("Error assigning subject:", err);
+        result.textContent = "❌ Error assigning subject. Check backend connection.";
+        result.style.color = "red";
+      }
+    }
+
+    // Load faculty list on page load
+    loadFaculties();
+  </script>
+</body>
+</html>

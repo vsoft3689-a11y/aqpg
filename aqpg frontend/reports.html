@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Reports</h2>
+
+    <div class="mb-3">
+        <label for="paperSelect" class="form-label">Select Paper</label>
+        <select class="form-select" id="paperSelect">
+            <option value="">Select Paper</option>
+        </select>
+    </div>
+
+    <div id="paperDetails" class="mt-4"></div>
+</div>
+
+<script>
+// Fetch all papers dynamically
+async function loadPapers() {
+    const res = await fetch('http://localhost:2525/api/papers');
+    const papers = await res.json();
+    const paperSelect = document.getElementById('paperSelect');
+    papers.forEach(paper => {
+        const option = document.createElement('option');
+        option.value = paper.paperId;
+        option.textContent = `${paper.examName} (${paper.subject.subjectName})`;
+        paperSelect.appendChild(option);
+    });
+}
+
+// Fetch paper details and questions
+async function loadPaperDetails(paperId) {
+    if (!paperId) {
+        document.getElementById('paperDetails').innerHTML = '';
+        return;
+    }
+
+    const res = await fetch(`http://localhost:2525/api/papers/${paperId}`);
+    const paper = await res.json();
+
+    let html = `
+        <h4>${paper.examName} - ${paper.subject.subjectName}</h4>
+        <p>Total Marks: ${paper.totalMarks}</p>
+        <table class="table table-bordered mt-3">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Question</th>
+                    <th>Type</th>
+                    <th>Marks</th>
+                    <th>Difficulty</th>
+                    <th>Used In</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    paper.questions.forEach((q, index) => {
+        html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${q.questionText}</td>
+                <td>${q.questionType}</td>
+                <td>${q.marks}</td>
+                <td>${q.difficulty}</td>
+                <td>${q.usedInCount || 0}</td>
+            </tr>
+        `;
+    });
+
+    html += `</tbody></table>`;
+    document.getElementById('paperDetails').innerHTML = html;
+}
+
+// Event listener for dropdown
+document.getElementById('paperSelect').addEventListener('change', (e) => {
+    loadPaperDetails(e.target.value);
+});
+
+loadPapers();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

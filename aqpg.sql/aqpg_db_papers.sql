@@ -1,0 +1,60 @@
+-- MySQL dump 10.13  Distrib 8.0.44, for Win64 (x86_64)
+--
+-- Host: localhost    Database: aqpg_db
+-- ------------------------------------------------------
+-- Server version	8.0.44
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `papers`
+--
+
+DROP TABLE IF EXISTS `papers`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `papers` (
+  `paper_id` bigint NOT NULL AUTO_INCREMENT,
+  `created_at` datetime(6) DEFAULT NULL,
+  `exam_name` varchar(255) DEFAULT NULL,
+  `question_type` enum('BOTH','DESCRIPTIVE','MCQ') DEFAULT NULL,
+  `total_marks` int DEFAULT NULL,
+  `created_by` bigint DEFAULT NULL,
+  `subject_id` bigint DEFAULT NULL,
+  PRIMARY KEY (`paper_id`),
+  KEY `FK6behudlx93ldn2ur4knoywmpn` (`created_by`),
+  KEY `FK_paper_subject` (`subject_id`),
+  CONSTRAINT `FK6behudlx93ldn2ur4knoywmpn` FOREIGN KEY (`created_by`) REFERENCES `faculty` (`id`),
+  CONSTRAINT `FK_paper_subject` FOREIGN KEY (`subject_id`) REFERENCES `subject` (`subject_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `papers`
+--
+
+LOCK TABLES `papers` WRITE;
+/*!40000 ALTER TABLE `papers` DISABLE KEYS */;
+INSERT INTO `papers` VALUES (1,'2025-11-05 13:42:00.508788','Final','MCQ',10,1,5),(2,'2025-11-05 13:46:24.314999','Final','BOTH',10,1,5),(3,'2025-11-05 13:46:48.563413','Final','MCQ',10,1,5),(4,'2025-11-05 13:46:56.505714','Final','DESCRIPTIVE',10,1,5),(5,'2025-11-05 13:47:09.410448','Final','BOTH',10,1,5),(6,'2025-11-05 13:54:21.572069','Final','DESCRIPTIVE',10,1,5),(7,'2025-11-05 14:01:09.316449','Final','BOTH',10,1,5),(8,'2025-11-05 17:12:03.576660','Final','BOTH',10,1,5),(9,'2025-11-05 17:17:19.282112','Final','BOTH',0,1,5),(10,'2025-11-05 17:18:13.622124','Final','BOTH',0,1,5),(11,'2025-11-05 17:27:33.022286','Final','BOTH',0,1,5),(12,'2025-11-05 17:36:19.106624','Final','BOTH',0,1,4),(13,'2025-11-05 17:37:03.106996','Final','BOTH',0,1,4),(14,'2025-11-05 17:38:06.986844','Final','BOTH',10,1,4),(15,'2025-11-05 18:05:39.693204','Final','MCQ',10,1,4),(16,'2025-11-05 18:05:47.216260','Final','DESCRIPTIVE',10,1,4),(17,'2025-11-05 18:05:55.084339','Final','BOTH',10,1,4),(18,'2025-11-05 18:16:59.404571','Final','BOTH',10,1,5),(20,'2025-11-06 13:21:13.322364','Final','DESCRIPTIVE',10,1,13),(21,'2025-11-06 13:52:50.714336','Final','BOTH',10,1,14),(22,'2025-11-06 13:53:59.644589','Final','BOTH',10,1,14),(23,'2025-11-06 13:54:59.335251','Final','MCQ',10,1,14),(24,'2025-11-06 13:56:21.281453','Final','DESCRIPTIVE',10,1,14),(25,'2025-11-06 13:56:38.608271','Final','BOTH',10,1,5),(26,'2025-11-06 13:59:01.832872','Final','BOTH',10,1,14);
+/*!40000 ALTER TABLE `papers` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2025-11-06 17:13:01

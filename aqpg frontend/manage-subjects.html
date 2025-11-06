@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Subjects | AQPG</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: "Poppins", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 0.8rem 1rem;
+    }
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #0d6efd !important;
+      letter-spacing: 1px;
+    }
+    .nav-link {
+      color: #555 !important;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    .nav-link:hover {
+      color: #0d6efd !important;
+      transform: translateY(-2px);
+    }
+
+    /* Main container */
+    .container-main {
+      flex: 1;
+      max-width: 900px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin: 100px auto 40px auto;
+    }
+
+    h3 {
+      font-weight: 600;
+      color: #0d6efd;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .form-control {
+      border-radius: 8px;
+    }
+
+    .btn-success {
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    .btn-success:hover { background-color: #157347; }
+
+    .table {
+      margin-top: 20px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .table thead {
+      background-color: #0d6efd;
+      color: white;
+    }
+    .table-hover tbody tr:hover {
+      background-color: #f1f7ff;
+      transition: background-color 0.2s ease;
+    }
+    .btn-danger:hover { background-color: #bb2d3b; }
+
+    .header-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .btn-refresh {
+      background-color: #198754;
+      color: white;
+    }
+    .btn-refresh:hover { background-color: #157347; }
+
+    .alert { display: none; margin-top: 10px; }
+
+    footer {
+      text-align: center;
+      color: #6c757d;
+      font-size: 14px;
+      padding: 15px 0;
+      border-top: 1px solid #e6e6e6;
+      background: #f8f9fa;
+    }
+
+    @media (max-width: 768px) {
+      .container-main { margin: 120px 15px 40px 15px; padding: 20px; }
+      .header-actions { flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="admin-dashboard.html">AQPG Admin</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item"><span class="nav-link fw-semibold text-primary" id="welcome-name"></span></li>
+        <li class="nav-item"><a class="nav-link text-danger fw-semibold" href="#" id="logout-btn">Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Container -->
+<div class="container-main">
+  <div class="header-actions">
+    <h3><i class="bi bi-journal-bookmark"></i> Manage Subjects</h3>
+    <button class="btn btn-refresh btn-sm" onclick="loadSubjects()" title="Refresh Subjects">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+  </div>
+
+  <!-- Add Subject Form -->
+  <form id="subjectForm" class="mb-4">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label for="subjectName" class="form-label">Subject Name</label>
+        <input type="text" id="subjectName" class="form-control" placeholder="Enter Subject Name" required>
+      </div>
+      <div class="col-md-3">
+        <label for="subjectCode" class="form-label">Subject Code</label>
+        <input type="text" id="subjectCode" class="form-control" placeholder="Enter Subject Code" required>
+      </div>
+      <div class="col-md-3">
+        <label for="department" class="form-label">Department</label>
+        <input type="text" id="department" class="form-control" placeholder="Enter Department" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">&nbsp;</label>
+        <button type="submit" class="btn btn-success w-100" title="Add Subject">
+          <i class="bi bi-plus-circle"></i> Add
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Feedback Message -->
+  <div id="subjectAlert" class="alert" role="alert"></div>
+
+  <!-- Subjects Table -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover shadow-sm">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Subject Name</th>
+          <th>Code</th>
+          <th>Department</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="subjectTable">
+        <tr class="loading-row">
+          <td colspan="5" class="text-center">Loading subjects...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  © 2025 AQPG System | Developed by Thakur Bhagath Singh
+</footer>
+
+<script>
+  const API_URL = "http://localhost:2525/api/subjects";
+
+  // ✅ Protect page and set navbar
+  const user = JSON.parse(localStorage.getItem("user"));
+  if (!user || user.role !== "ADMIN") {
+    window.location.href = "index.html";
+  } else {
+    document.getElementById("welcome-name").textContent = `Hello, ${user.name}`;
+  }
+
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    localStorage.removeItem("user");
+    window.location.href = "index.html";
+  });
+
+  async function loadSubjects() {
+    const table = document.getElementById("subjectTable");
+    table.innerHTML = `<tr class="loading-row"><td colspan="5" class="text-center">Loading subjects...</td></tr>`;
+
+    try {
+      const res = await fetch(`${API_URL}/all`);
+      if (!res.ok) throw new Error("Failed to load subjects");
+      const subjects = await res.json();
+
+      if (!subjects || subjects.length === 0) {
+        table.innerHTML = `<tr><td colspan="5" class="text-center">No subjects found</td></tr>`;
+        return;
+      }
+
+      table.innerHTML = subjects.map(s => `
+        <tr>
+          <td>${s.subjectId}</td>
+          <td>${s.subjectName}</td>
+          <td>${s.subjectCode}</td>
+          <td>${s.department ?? '-'}</td>
+          <td>
+            <button class="btn btn-danger btn-sm" onclick="deleteSubject(${s.subjectId})" title="Delete Subject">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      console.error(err);
+      table.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Error loading subjects</td></tr>`;
+    }
+  }
+
+  document.getElementById("subjectForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const subjectName = document.getElementById("subjectName").value.trim();
+    const subjectCode = document.getElementById("subjectCode").value.trim();
+    const department = document.getElementById("department").value.trim();
+    const alertBox = document.getElementById("subjectAlert");
+    alertBox.style.display = "none";
+
+    try {
+      const res = await fetch(`${API_URL}/add`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subjectName, subjectCode, department })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to add subject");
+
+      alertBox.className = "alert alert-success";
+      alertBox.textContent = "✅ Subject added successfully!";
+      document.getElementById("subjectForm").reset();
+      loadSubjects();
+    } catch (err) {
+      console.error(err);
+      alertBox.className = "alert alert-danger";
+      alertBox.textContent = "❌ Error: " + err.message;
+    } finally {
+      alertBox.style.display = "block";
+    }
+  });
+
+  async function deleteSubject(id) {
+    if (!confirm("Delete this subject?")) return;
+    try {
+      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to delete subject");
+      loadSubjects();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to delete subject");
+    }
+  }
+
+  loadSubjects();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
